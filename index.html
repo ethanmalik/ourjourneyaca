@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Our Love Story, Asya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e46895; /* Soft romantic pink */
+      --secondary: #d6a3b7; /* Muted rose */
+      --dark: #4a2a36; /* Deep plum */
+      --light: #bfeae1; /* Very light romantic pink */
+      --accent: #b8c9d6; /* Soft blue accent */
+      --gold: #76a99b; /* Romantic gold accents */
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--light);
+      font-family: 'Montserrat', sans-serif;
+      color: var(--dark);
+      overflow-x: hidden;
+      background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+    }
+
+    /* Music Player */
+    #musicControls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 50px;
+      padding: 10px 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.15);
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+    
+    #musicControls:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    .control-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .control-btn:hover {
+      background: var(--secondary);
+      transform: scale(1.1);
+    }
+    
+    .control-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .control-btn.mute-btn {
+      background: var(--accent);
+    }
+    
+    #bgMusic {
+      display: none;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      text-align: center;
+      padding: 70px 20px 50px;
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+      margin-bottom: 50px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 4.5em;
+      margin: 0;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+      letter-spacing: 2px;
+      color: #fff;
+      position: relative;
+      display: inline-block;
+    }
+    
+    h1::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 3px;
+    }
+
+    .subtitle {
+      font-size: 1.3em;
+      margin-top: 15px;
+      font-weight: 400;
+      max-width: 600px;
+      margin: 15px auto 0;
+      letter-spacing: 1px;
+    }
+
+    /* Journal Container */
+    .journal-container {
+      max-width: 1000px;
+      margin: 0 auto 100px;
+      perspective: 2000px;
+      position: relative;
+    }
+    
+    .journal-container::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      right: -20px;
+      bottom: -20px;
+      background: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+      opacity: 0.1;
+      z-index: -1;
+      border-radius: 10px;
+    }
+
+    /* Journal */
+    .journal {
+      display: flex;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s;
+      height: 600px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .page {
+      width: 50%;
+      height: 100%;
+      position: absolute;
+      background: white;
+      background-image: url('https://www.transparenttextures.com/patterns/notebook.png');
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      padding: 40px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      transition: transform 1s, z-index 0.5s;
+      backface-visibility: hidden;
+      border: 1px solid #f0e0e0;
+    }
+
+    /* Left page */
+    .page-left {
+      left: 0;
+      transform-origin: right center;
+      border-radius: 5px 0 0 5px;
+      border-right: 1px solid #f0e0e0;
+    }
+
+    /* Right page */
+    .page-right {
+      left: 50%;
+      transform-origin: left center;
+      border-radius: 0 5px 5px 0;
+      border-left: 1px solid #f0e0e0;
+    }
+
+    .page.active {
+      z-index: 10;
+    }
+
+    .page.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .page-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Navigation */
+    .journal-nav {
+      display: flex;
+      justify-content: center;
+      margin-top: 35px;
+      gap: 15px;
+    }
+
+    .nav-btn {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      margin: 0 5px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 1.1em;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(214, 163, 183, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    
+    .nav-btn i {
+      transition: transform 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: linear-gradient(to right, var(--secondary), var(--primary));
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(214, 163, 183, 0.6);
+    }
+    
+    .nav-btn:hover i {
+      transform: translateX(-3px);
+    }
+    
+    .nav-btn.next:hover i {
+      transform: translateX(3px);
+    }
+
+    .nav-btn:disabled {
+      background: #e0e0e0;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Page Content Styles */
+    .entry-title {
+      font-family: 'Dancing Script', cursive;
+      color: var(--dark);
+      font-size: 2.8em;
+      margin-bottom: 15px;
+      text-align: center;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+      position: relative;
+      padding-bottom: 10px;
+    }
+    
+    .entry-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .entry-date {
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 25px;
+      text-align: center;
+      font-size: 1.1em;
+      letter-spacing: 1px;
+    }
+
+    .entry-content {
+      line-height: 1.8;
+      margin-bottom: 30px;
+      text-align: justify;
+      font-size: 1.05em;
+    }
+    
+    .entry-content p {
+      margin-bottom: 15px;
+    }
+
+    .photo-frame {
+      width: 80%;
+      margin: 25px auto;
+      border: 12px solid white;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transform: rotate(-2deg);
+      transition: all 0.4s;
+      background: white;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .photo-frame::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(230, 184, 201, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .photo-frame:hover {
+      transform: rotate(0) scale(1.05);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      display: block;
+      border: 1px solid #f0f0f0;
+      transition: transform 0.5s;
+    }
+    
+    .photo-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .photo-caption {
+      text-align: center;
+      font-style: italic;
+      color: var(--secondary);
+      margin-top: 12px;
+      font-size: 0.95em;
+      letter-spacing: 0.5px;
+    }
+
+    /* Special Elements */
+    .heart-divider {
+      text-align: center;
+      margin: 35px 0;
+      color: var(--primary);
+      font-size: 2.2em;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+      letter-spacing: 5px;
+    }
+
+    .memory-box {
+      background: #fdf5f9;
+      border-left: 4px solid var(--accent);
+      padding: 22px;
+      margin: 25px 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: inset 4px 0 0 var(--accent), 0 5px 15px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .memory-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent);
+    }
+    
+    .memory-box i {
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    /* Page Numbers */
+    .page-number {
+      position: absolute;
+      bottom: 15px;
+      color: var(--secondary);
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .page-number.left {
+      right: 20px;
+    }
+
+    .page-number.right {
+      left: 20px;
+    }
+
+    /* Book Spine */
+    .spine {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 12px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(180, 150, 170, 0.8), rgba(200, 170, 190, 0.9));
+      transform: translateX(-50%);
+      z-index: 20;
+      box-shadow: 0 0 15px rgba(0,0,0,0.25);
+    }
+    
+    .spine::before {
+      content: "Our Journey";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      color: white;
+      font-size: 0.9em;
+      letter-spacing: 2px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Floating hearts */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .heart {
+      position: absolute;
+      color: rgba(230, 184, 201, 0.4);
+      font-size: 20px;
+      animation: float 15s infinite linear;
+      opacity: 0;
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      90% {
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .journal {
+        height: auto;
+        min-height: 500px;
+      }
+      
+      .page {
+        position: relative;
+        width: 100%;
+        left: 0;
+        margin-bottom: 30px;
+        border-radius: 5px !important;
+      }
+      
+      .page.flipped {
+        transform: none;
+      }
+      
+      .journal-container {
+        perspective: none;
+      }
+      
+      h1 {
+        font-size: 2.8em;
+      }
+      
+      .page {
+        padding: 25px;
+      }
+      
+      .spine {
+        display: none;
+      }
+      
+      .subtitle {
+        font-size: 1.1em;
+        padding: 0 15px;
+      }
+      
+      .nav-btn {
+        padding: 12px 20px;
+        font-size: 1em;
+      }
+      
+      .photo-frame {
+        width: 90%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2.3em;
+      }
+      
+      .entry-title {
+        font-size: 2.2em;
+      }
+      
+      .journal-nav {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .nav-btn {
+        width: 90%;
+        justify-content: center;
+      }
+      
+      .music-controls {
+        bottom: 10px;
+        right: 10px;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <!-- Floating hearts background -->
+  <div class="floating-hearts" id="floatingHearts"></div>
+  
+  <!-- Custom Music Controls -->
+  <div id="musicControls">
+    <button class="control-btn" id="playPauseBtn">
+      <i class="fas fa-play"></i>
+    </button>
+    <button class="control-btn mute-btn" id="muteBtn">
+      <i class="fas fa-volume-up"></i>
+    </button>
+  </div>
+  
+  <!-- Background Music -->
+  <audio id="bgMusic" loop>
+    <source src="https://audio.jukehost.co.uk/huSyJb08a2i96efhcEDvLf8BH3dhLRg9" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <header>
+    <h1>Our Journey</h1>
+    <div class="subtitle">A story of fate, love, and beautiful moments that brought us together</div>
+  </header>
+
+  <div class="journal-container">
+    <div class="journal" id="journal">
+      <!-- Spine of the book -->
+      <div class="spine"></div>
+      
+      <!-- Spread 1 - Pages 1 & 2 -->
+      <div class="page page-left active" id="page1">
+        <div class="page-content">
+          <div class="entry-title">The First Time</div>
+          <div class="entry-date">The Day We Met</div>
+          
+          <div class="photo-frame">
+            <img src="https://s14.gifyu.com/images/bTI09.jpg" alt="Aca - The woman who stole my heart">
+            <div class="photo-caption">August, 30. Our first interaction</div>
+          </div>
+          
+          <div class="entry-content">
+            <p>I still remember before even we talk, Haqi texted me and told me that he recommended me to his friend. And then not long after that my ct asked about my availability. And I know you, start to stalking your account ((jangan diledekin)) and fate brought us together so that on August, 30, we're official.</p>
+          </div>
+          <div class="page-number left">1</div>
+        </div>
+      </div>
+      
+      <div class="page page-right active" id="page2">
+        <div class="page-content">
+          <div class="memory-box">
+            <p><i class="fas fa-heart"></i> <strong>Notes:</strong> I was so excited when we talked because your responses genuinely made me happy, especially when you showed me your sweet and clingy side. Hahahaha, it was adorable, Aca.</p>
+          </div>
+          
+          <div class="entry-title">Discovering You</div>
+          <div class="entry-date">Our Early Days</div>
+          
+          <div class="entry-content">
+            <p>After that, we talked constantly. I started to know you a little more each day, which only made me fall for you deeper and deeper. Every conversation revealed another beautiful layer of who you are. Your daily life, how you were when you're flustered, everything.</p>
+          </div>
+          <div class="page-number right">2</div>
+        </div>
+      </div>
+      
+      <!-- Spread 2 - Pages 3 & 4 -->
+      <div class="page page-left" id="page3">
+        <div class="page-content">
+          <div class="entry-content">
+            <ul class="romantic-list">
+              <li><i class="fas fa-heart"></i> Your happy energy that excites me whenever we talk</li>
+              <li><i class="fas fa-heart"></i> The way you're always my number one hype girl</li>
+              <li><i class="fas fa-heart"></i> How you light up my day with all those hugs, kisses and especially when you call me "mamas" I love that so much</li>
+              <li><i class="fas fa-heart"></i> How you trust me with everything in your life</li>
+            </ul>
+            
+            <div class="photo-frame" style="width: 70%;">
+              <img src="https://s14.gifyu.com/images/bTICK.jpg" alt="Asya">
+              <div class="photo-caption">My eyes are always drawn to you, captivated by your beauty</div>
+            </div>
+          </div>
+          <div class="page-number left">3</div>
+        </div>
+      </div>
+      
+      <div class="page page-right" id="page4">
+        <div class="page-content">
+          <div class="entry-title">The Moment I Knew</div>
+          <div class="entry-date">That we're meant to be together</div>
+          
+          <div class="entry-content">
+            <p>When I'm with you, I always have this warm, comfortable feeling like I'm home. You're my sanctuary, my safe place.</p>
+            
+            <p>With you, I can truly be myself. I love who I am when I'm with you because you bring out sides of me I never knew existed. You help me discover new depths within myself.</p>
+          </div>
+          <div class="page-number right">4</div>
+        </div>
+      </div>
+      
+      <!-- Spread 3 - Pages 5 & 6 -->
+      <div class="page page-left" id="page5">
+        <div class="page-content">
+          <div class="memory-box">
+            <p><i class="fas fa-music"></i> <strong>Our Song:</strong> Just like this song, you're the only one. Every note reminds me of you.</p>
+          </div>
+          
+          <div class="entry-title">Our Love Grows</div>
+          <div class="entry-date">Everyday Moments</div>
+          
+          <div class="entry-content">
+            <p>It's not just the big moments that matter, but all the little things that make me love you more each day. The way your eyes light up when you're excited, how you bite your lip when concentrating, your little sighs of contentment.</p>
+          </div>
+          <div class="page-number left">5</div>
+        </div>
+      </div>
+      
+      <div class="page page-right" id="page6">
+        <div class="page-content">
+          <div class="entry-content">
+            <ul class="romantic-list">
+              <li><i class="fas fa-star"></i> How you send me those gorgeous pictures of yourself</li>
+              <li><i class="fas fa-star"></i> Whenever you ask for kiss or how you react when I give you kiss</li>
+              <li><i class="fas fa-star"></i> How you share about your day, your life, making me fee like Im with you every day, hour, and second</li>
+              <li><i class="fas fa-star"></i> The delightful excitement whenever we talk to each other</li>
+            </ul>
+            
+            <div class="heart-divider">
+              ♥ ♥ ♥
+            </div>
+            
+            <p style="text-align: center; font-family: 'Dancing Script', cursive; font-size: 1.7em; color: var(--dark); margin-top: 20px; position: relative; display: inline-block; left: 50%; transform: translateX(-50%);">
+              <span style="color: var(--gold); display: block; margin-bottom: 10px;">Forever and Always,</span>
+              Ethan
+            </p>
+          </div>
+          <div class="page-number right">6</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="journal-nav">
+      <button class="nav-btn" id="prevBtn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+      <button class="nav-btn" id="nextBtn">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const journal = document.getElementById('journal');
+      const pages = document.querySelectorAll('.page');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      // Spreads configuration (each spread has 2 pages)
+      const spreads = [
+        { left: 'page1', right: 'page2' },
+        { left: 'page3', right: 'page4' },
+        { left: 'page5', right: 'page6' }
+      ];
+      
+      let currentSpread = 0;
+      const totalSpreads = spreads.length;
+      
+      // Audio elements
+      const bgMusic = document.getElementById('bgMusic');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      
+      // Create floating hearts
+      function createHearts() {
+        const heartsContainer = document.getElementById('floatingHearts');
+        const heartCount = 30;
+        
+        for (let i = 0; i < heartCount; i++) {
+          const heart = document.createElement('div');
+          heart.classList.add('heart');
+          heart.innerHTML = '❤';
+          heart.style.left = `${Math.random() * 100}%`;
+          heart.style.animationDuration = `${15 + Math.random() * 15}s`;
+          heart.style.animationDelay = `${Math.random() * 5}s`;
+          heart.style.fontSize = `${15 + Math.random() * 15}px`;
+          heartsContainer.appendChild(heart);
+        }
+      }
+      
+      // Initialize pages
+      function initPages() {
+        // Show first spread
+        showSpread(0);
+        updateButtons();
+      }
+      
+      // Show specific spread
+      function showSpread(spreadIndex) {
+        // Hide all pages first
+        pages.forEach(page => {
+          page.classList.remove('active');
+        });
+        
+        // Show current spread pages
+        document.getElementById(spreads[spreadIndex].left).classList.add('active');
+        document.getElementById(spreads[spreadIndex].right).classList.add('active');
+        
+        currentSpread = spreadIndex;
+        updateButtons();
+      }
+      
+      // Update navigation buttons
+      function updateButtons() {
+        prevBtn.disabled = currentSpread === 0;
+        nextBtn.disabled = currentSpread === totalSpreads - 1;
+      }
+      
+      // Event listeners for navigation
+      prevBtn.addEventListener('click', function() {
+        if (currentSpread > 0) {
+          showSpread(currentSpread - 1);
+        }
+      });
+      
+      nextBtn.addEventListener('click', function() {
+        if (currentSpread < totalSpreads - 1) {
+          showSpread(currentSpread + 1);
+        }
+      });
+      
+      // Music controls
+      playPauseBtn.addEventListener('click', function() {
+        if (bgMusic.paused) {
+          bgMusic.play();
+          playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        } else {
+          bgMusic.pause();
+          playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+        }
+      });
+      
+      muteBtn.addEventListener('click', function() {
+        bgMusic.muted = !bgMusic.muted;
+        if (bgMusic.muted) {
+          muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        } else {
+          muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+        }
+      });
+      
+      // Auto-play music with user interaction
+      function initAutoplay() {
+        // Try to autoplay
+        const playPromise = bgMusic.play();
+        
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            // Autoplay started
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+          }).catch(error => {
+            // Autoplay prevented - show play button
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+          });
+        }
+      }
+      
+      // Initialize
+      initPages();
+      createHearts();
+      
+      // Start music after first user interaction
+      document.addEventListener('click', function initMusic() {
+        initAutoplay();
+        document.removeEventListener('click', initMusic);
+      }, { once: true });
+      
+      // Mobile swipe support
+      let touchStartX = 0;
+      let touchEndX = 0;
+      
+      journal.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+      }, false);
+      
+      journal.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      }, false);
+      
+      function handleSwipe() {
+        if (touchEndX < touchStartX - 50 && currentSpread < totalSpreads - 1) {
+          // Swipe left - next spread
+          showSpread(currentSpread + 1);
+        } else if (touchEndX > touchStartX + 50 && currentSpread > 0) {
+          // Swipe right - previous spread
+          showSpread(currentSpread - 1);
+        }
+      }
+      
+      // Keyboard navigation
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowRight' && currentSpread < totalSpreads - 1) {
+          showSpread(currentSpread + 1);
+        } else if (e.key === 'ArrowLeft' && currentSpread > 0) {
+          showSpread(currentSpread - 1);
+        }
+      });
+      
+      // Set volume to 50% by default
+      bgMusic.volume = 0.5;
+    });
+  </script>
+</body>
+</html>
